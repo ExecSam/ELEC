@@ -1,0 +1,31 @@
+{
+  "name": "elec",
+  "version": "1.0.0",
+  "description": "ELEC - a local GUI certificate manager for Let's Encrypt DNS-01 workflows",
+  "type": "module",
+  "main": "dist-cjs/server.cjs",
+  "bin": "dist-cjs/server.cjs",
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node scripts/run-tests.mjs",
+    "smoke": "node scripts/smoke-test.mjs",
+    "dev": "node --watch src/server.mjs",
+    "build:cjs": "node scripts/build-cjs.mjs",
+    "build": "npm run build:exe",
+    "build:exe": "npm run build:cjs && set PKG_CACHE_PATH=.pkg-cache&& pkg . --targets node18-win-x64 --no-bytecode --public --output build/ELEC.exe"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "adm-zip": "^0.5.17",
+    "express": "^5.1.0",
+    "multer": "^2.1.1",
+    "pkg": "^5.8.1"
+  },
+  "pkg": {
+    "assets": [
+      "dist-cjs/public/**/*"
+    ]
+  }
+}

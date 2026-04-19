@@ -1,0 +1,7 @@
+node_modules/
+.npm-cache/
+.pkg-cache/
+.elec-data/
+build/
+server-smoke.out
+server-smoke.err

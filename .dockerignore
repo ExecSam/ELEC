@@ -1,0 +1,11 @@
+﻿node_modules
+.npm-cache
+.pkg-cache
+.elec-data
+build
+dist-cjs
+.git
+.gitignore
+server-smoke.out
+server-smoke.err
+npm-debug.log*

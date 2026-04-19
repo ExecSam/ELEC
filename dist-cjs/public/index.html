@@ -1,0 +1,319 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <title>ELEC</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="hero">
+      <div class="hero-brand">
+        <img class="hero-logo" src="./ELECLogo.png" alt="ELEC logo" />
+        <div class="hero-copy-block">
+          <p class="eyebrow">Local Certificate Console</p>
+          <p class="hero-copy">
+            Save a DNS-enabled domain profile once, then issue fresh subdomain or wildcard certificates quickly with a local GUI that stays out of the way.
+          </p>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <button id="refreshBtn" class="button button-secondary" type="button">Refresh</button>
+        <button id="issueQuickBtn" class="button button-primary" type="button">Issue Certificate</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="panel overview-panel">
+        <div class="panel-header">
+          <div>
+            <p class="section-label">Overview</p>
+            <h2>Status at a glance</h2>
+          </div>
+          <div id="connectionBadge" class="badge badge-warn">Checking connection</div>
+        </div>
+        <div class="stats-grid" id="statsGrid"></div>
+        <div class="banner" id="statusBanner" role="status" aria-live="polite"></div>
+      </section>
+
+      <section class="panel settings-panel">
+        <div class="panel-header">
+          <div>
+            <p class="section-label">App Settings</p>
+            <h2>ACME account and storage</h2>
+          </div>
+        </div>
+        <form id="settingsForm" class="form-grid">
+          <label>
+            <span>ACME Email</span>
+            <input name="email" type="email" placeholder="admin@example.com" required />
+            <small class="hint">Used for your Let&apos;s Encrypt account and expiry notices.</small>
+          </label>
+          <label>
+            <span>Environment</span>
+            <select name="directory">
+              <option value="production">Production</option>
+              <option value="staging">Staging</option>
+            </select>
+            <small class="hint">Use staging for tests to avoid rate limits.</small>
+          </label>
+          <label>
+            <span>Default Key Type</span>
+            <select name="defaultKeyType">
+              <option value="ec256">ECDSA P-256</option>
+              <option value="ec384">ECDSA P-384</option>
+              <option value="rsa2048">RSA 2048</option>
+              <option value="rsa4096">RSA 4096</option>
+            </select>
+            <small class="hint">ECDSA is usually the best default unless a device specifically needs RSA.</small>
+          </label>
+          <label>
+            <span>User Agent</span>
+            <input name="userAgent" type="text" placeholder="ELEC/1.0" />
+            <small class="hint">Optional label sent to the ACME client.</small>
+          </label>
+          <label class="wide">
+            <span>Exports Folder</span>
+            <div class="input-row">
+              <input name="exportsDirectory" type="text" placeholder="C:\\Users\\...\\ELEC\\exports" />
+              <button id="browseExportsBtn" class="button button-secondary" type="button">Browse</button>
+              <button id="resetExportsBtn" class="button button-secondary" type="button">Reset</button>
+            </div>
+            <small class="hint">Certificate exports are copied here after issuance. You can type a path manually or pick one in Explorer.</small>
+          </label>
+          <label class="wide">
+            <span>Custom lego.exe Path (optional)</span>
+            <input name="legoBinaryPath" type="text" placeholder="Leave blank to auto-download the latest Windows release" />
+            <small class="hint">Only set this if you want ELEC to use an existing `lego.exe` instead of downloading one.</small>
+          </label>
+          <label class="wide checkbox-row">
+            <input name="autoOpenBrowser" type="checkbox" />
+            <span>Open the local UI automatically when the server starts</span>
+          </label>
+          <div class="form-actions wide">
+            <button class="button button-primary" type="submit">Save Settings</button>
+            <button id="loadBootstrapBtn" class="button button-secondary" type="button">Reload Bootstrap</button>
+          </div>
+        </form>
+
+        <div class="subpanel maintenance-panel">
+          <div class="subpanel-header">
+            <div>
+              <p class="section-label">Backup & Restore</p>
+              <h3>Move ELEC to another PC</h3>
+            </div>
+          </div>
+          <p class="helper-copy">Backup includes your config, provider credentials, logs, exports, lego state, and local encryption key.</p>
+          <div class="maintenance-actions">
+            <button id="downloadBackupBtn" class="button button-primary" type="button">Download Backup ZIP</button>
+            <input id="restoreBackupFile" class="restore-input" type="file" accept=".zip,application/zip" />
+            <button id="restoreBackupBtn" class="button button-secondary" type="button">Restore Backup</button>
+          </div>
+          <p class="hint">Restore overwrites the current ELEC data folder. The page reload is enough after a restore.</p>
+          <div class="build-note">
+            <div class="subhead">Windows EXE Build</div>
+            <code>npm run build</code>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel profiles-panel">
+        <div class="panel-header">
+          <div>
+            <p class="section-label">Domain Profiles</p>
+            <h2>Save the DNS setup once</h2>
+          </div>
+        </div>
+        <form id="profileForm" class="form-grid">
+          <label>
+            <span>Profile Name</span>
+            <input name="name" type="text" placeholder="UCG / Home Lab" required />
+            <small class="hint">Just a friendly name so you can recognise this DNS setup later.</small>
+          </label>
+          <label>
+            <span>Root Domain</span>
+            <input name="rootDomain" type="text" placeholder="example.com" required />
+            <small class="hint">The base public domain you control. Example: `example.com`.</small>
+          </label>
+          <label>
+            <span>DNS Provider</span>
+            <select name="provider"></select>
+            <small class="hint">Choose where the DNS zone is actually hosted, not where the server lives.</small>
+          </label>
+          <div class="wide provider-card" id="providerTemplateHint">
+            Pick a DNS provider to load the right credential template and setup links.
+          </div>
+          <label class="wide">
+            <span>Provider Credentials JSON</span>
+            <textarea name="credentials" rows="6" placeholder='{"CF_DNS_API_TOKEN":"paste-token-here"}'></textarea>
+            <small class="hint">ELEC stores these locally so you only need to enter them once per profile.</small>
+          </label>
+
+          <details class="wide disclosure">
+            <summary>Advanced DNS timing (usually leave blank)</summary>
+            <div class="disclosure-grid">
+              <label>
+                <span>Propagation Timeout (seconds)</span>
+                <input name="propagationTimeout" type="number" min="0" step="5" placeholder="120" />
+                <small class="hint">How long ELEC waits for your DNS provider to publish the temporary TXT record before giving up.</small>
+              </label>
+              <label>
+                <span>Polling Interval (seconds)</span>
+                <input name="pollingInterval" type="number" min="0" step="1" placeholder="2" />
+                <small class="hint">How often ELEC checks whether the TXT record is live yet.</small>
+              </label>
+              <label>
+                <span>TXT TTL (seconds)</span>
+                <input name="ttl" type="number" min="0" step="1" placeholder="120" />
+                <small class="hint">How long resolvers may cache the challenge TXT record. Most users should leave this empty.</small>
+              </label>
+              <label>
+                <span>Recursive Resolvers</span>
+                <input name="nameservers" type="text" placeholder="1.1.1.1:53, 8.8.8.8:53" />
+                <small class="hint">Which public DNS servers ELEC should query while checking propagation. Only needed for tricky DNS setups.</small>
+              </label>
+            </div>
+          </details>
+          <div class="form-actions wide">
+            <button class="button button-primary" type="submit">Save Profile</button>
+          </div>
+        </form>
+        <div id="profileList" class="card-list"></div>
+      </section>
+
+      <section class="panel issue-panel" id="issuePanel">
+        <div class="panel-header">
+          <div>
+            <p class="section-label">Issue Certificate</p>
+            <h2>Generate or renew a certificate</h2>
+          </div>
+        </div>
+        <form id="issueForm" class="form-grid">
+          <label>
+            <span>Profile</span>
+            <select name="profileId"></select>
+            <small class="hint">Pick the saved DNS profile that owns the domain.</small>
+          </label>
+          <label>
+            <span>Mode</span>
+            <select name="mode">
+              <option value="issue">Issue New</option>
+              <option value="renew">Force Renew</option>
+            </select>
+            <small class="hint">Force renew is useful if you want a fresh export now instead of waiting for normal renewal time.</small>
+          </label>
+          <label class="wide">
+            <span>Domains</span>
+            <textarea name="domains" rows="4" placeholder="gateway.example.com, *.example.com, example.com"></textarea>
+            <small class="hint">Enter every name you want on the certificate, separated by commas or new lines.</small>
+          </label>
+          <label>
+            <span>Key Type</span>
+            <select name="keyType">
+              <option value="ec256">ECDSA P-256</option>
+              <option value="ec384">ECDSA P-384</option>
+              <option value="rsa2048">RSA 2048</option>
+              <option value="rsa4096">RSA 4096</option>
+            </select>
+            <small class="hint">Leave this at your default unless a device specifically requires another format.</small>
+          </label>
+          <label>
+            <span>Local IP For Hosts Preview (optional)</span>
+            <input name="targetIp" type="text" placeholder="192.168.1.1" />
+            <small class="hint">This is only used to build a local hosts-file preview. It is not sent to Let&apos;s Encrypt.</small>
+          </label>
+          <label class="wide checkbox-row">
+            <input name="generatePem" type="checkbox" checked />
+            <span>Export PEM bundle</span>
+          </label>
+
+          <details class="wide disclosure">
+            <summary>Windows / appliance export options (optional)</summary>
+            <div class="disclosure-grid">
+              <label>
+                <span>PFX Format</span>
+                <select name="pfxFormat">
+                  <option value="RC2">RC2</option>
+                  <option value="DES">DES</option>
+                  <option value="SHA256">SHA256</option>
+                </select>
+                <small class="hint">Only relevant if you want a `.pfx` file for Windows or a device import. Most users can leave the default alone.</small>
+              </label>
+              <label>
+                <span>PFX Password</span>
+                <input name="pfxPassword" type="text" placeholder="changeit" />
+                <small class="hint">Protects the exported `.pfx` file. Some appliances require a password before import.</small>
+              </label>
+              <label class="wide checkbox-row">
+                <input name="generatePfx" type="checkbox" />
+                <span>Export PFX bundle</span>
+              </label>
+            </div>
+          </details>
+          <div class="form-actions wide">
+            <button class="button button-primary" type="submit">Run</button>
+            <button id="previewHostsBtn" class="button button-secondary" type="button">Preview Hosts</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel library-panel">
+        <div class="panel-header">
+          <div>
+            <p class="section-label">Certificate Library</p>
+            <h2>Issued artifacts</h2>
+          </div>
+          <div class="card-actions">
+            <button id="renewAllBtn" class="button button-primary" type="button">Renew All</button>
+            <button id="reloadCertificatesBtn" class="button button-secondary" type="button">Reload</button>
+          </div>
+        </div>
+        <div id="certificateList" class="card-list"></div>
+      </section>
+
+      <section class="panel diagnostics-panel">
+        <div class="panel-header">
+          <div>
+            <p class="section-label">Diagnostics</p>
+            <h2>Recent logs and hosts preview</h2>
+          </div>
+        </div>
+        <div class="diagnostics-grid">
+          <div class="diagnostics-card">
+            <div class="subhead">Recent Logs</div>
+            <pre id="logOutput" class="log-output">Waiting for data...</pre>
+          </div>
+          <div class="diagnostics-card">
+            <div class="subhead">Hosts Preview</div>
+            <pre id="hostPreviewOutput" class="log-output">No preview generated yet.</pre>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="taskModal" class="task-modal hidden" aria-hidden="true">
+    <div class="task-dialog" role="dialog" aria-modal="true" aria-labelledby="taskTitle">
+      <div class="task-header">
+        <div>
+          <p class="section-label">Certificate Task</p>
+          <h3 id="taskTitle">Working...</h3>
+        </div>
+        <button id="closeTaskModalBtn" class="button button-secondary" type="button">Close</button>
+      </div>
+      <div id="taskStatusText" class="task-status">Preparing task...</div>
+      <div class="task-progress-shell">
+        <div id="taskProgressBar" class="task-progress-bar"></div>
+      </div>
+      <pre id="taskLogOutput" class="task-log-output">Waiting for output...</pre>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
+
+
+
