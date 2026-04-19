@@ -57,6 +57,19 @@ The default compose file stores ELEC state in the named volume `elec-data`.
 - The Windows-only shell actions such as `Browse` for folders and `Open Export Folder` are not available in Docker or non-Windows environments.
 - For persistence, keep `/app/.elec-data` on a volume or bind mount.
 
+## Nginx SSL Template
+
+A ready-to-edit SSL reverse-proxy template is included at `deploy/nginx/elec-ssl.conf.template`.
+
+Typical use:
+
+- replace `example.com` with your hostname
+- replace the certificate and key paths with your real TLS files
+- keep `127.0.0.1:3210` if Nginx runs on the same host, or change it to your Docker service name such as `elec:3210`
+- test with `nginx -t`
+- reload with `systemctl reload nginx`
+
+The template disables proxy buffering so ELEC's live certificate task logs continue streaming correctly through Nginx.
 ## Quick Start
 
 1. Run `start-elec.bat`, `npm start`, or `docker compose up --build -d`.
