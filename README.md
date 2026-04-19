@@ -14,6 +14,16 @@ ELEC is a lightweight local GUI for Let's Encrypt certificate issuance. It can r
 - Build a Windows `.exe` package from the project.
 - Host the UI in Docker for always-on certificate operations.
 
+## Star History
+
+<a href="https://www.star-history.com/?repos=ExecSam%2FELEC&type=date&legend=top-left">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=ExecSam/ELEC&type=date&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=ExecSam/ELEC&type=date&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=ExecSam/ELEC&type=date&legend=top-left" />
+ </picture>
+</a>
+
 ## Requirements
 
 - Node.js 22+ for source/development mode.
