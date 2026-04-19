@@ -1,5 +1,7 @@
 # ELEC
 
+![Screenshot showing the ELEC web user interface.](https://i.ibb.co/bjSW7n2g/chrome-ESh-YCy-Ok-Tv.png)
+
 ELEC is a lightweight local GUI for Let's Encrypt certificate issuance. It can run as a Windows desktop app from source or `.exe`, or as a self-hosted Docker service with the same web UI.
 
 ## What It Solves
