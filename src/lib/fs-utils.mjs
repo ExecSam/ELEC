@@ -1,4 +1,4 @@
-import fs from "node:fs/promises";
+﻿import fs from "node:fs/promises";
 import path from "node:path";
 
 export async function ensureDir(dirPath) {
@@ -12,6 +12,12 @@ export async function fileExists(filePath) {
   } catch {
     return false;
   }
+}
+
+export async function emptyDir(dirPath) {
+  await ensureDir(dirPath);
+  const entries = await fs.readdir(dirPath, { withFileTypes: true });
+  await Promise.all(entries.map((entry) => fs.rm(path.join(dirPath, entry.name), { recursive: true, force: true })));
 }
 
 export async function readJson(filePath, fallbackValue) {

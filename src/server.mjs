@@ -10,7 +10,7 @@ import multer from "multer";
 import { CertificateStore } from "./lib/certificate-store.mjs";
 import { ConfigStore } from "./lib/config-store.mjs";
 import { defaultConfig } from "./lib/defaults.mjs";
-import { ensureDir, fileExists } from "./lib/fs-utils.mjs";
+import { emptyDir, ensureDir, fileExists } from "./lib/fs-utils.mjs";
 import { Logger } from "./lib/logger.mjs";
 import { LegoManager } from "./lib/lego-manager.mjs";
 import { commonProviderCatalog, findProviderTemplate } from "./lib/provider-catalog.mjs";
@@ -331,8 +331,7 @@ async function restoreBackupArchive(buffer) {
     throw new Error("Backup file does not contain an ELEC data bundle.");
   }
 
-  await fsAsync.rm(storageRoot, { recursive: true, force: true });
-  await ensureDir(storageRoot);
+  await emptyDir(storageRoot);
 
   for (const entry of entries) {
     const normalizedEntryName = normalizeZipEntryName(entry.entryName);
@@ -817,6 +816,7 @@ if (isDirectRun) {
     process.exitCode = 1;
   });
 }
+
 
 
 
